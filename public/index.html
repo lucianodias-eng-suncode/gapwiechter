@@ -13,8 +13,10 @@
 <meta name="dcterms.creator" content="L.G.D.">
 <meta name="dc.identifier" content="LGD-SUNCODE-2026-1B32BD8FC7B739DF4B3E">
 <meta name="provenance-contact" content="contact@digitalprojects.dev">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" content="#0B1320">
 <meta property="og:title" content="Gapwiechter | AI Act, DORA, NIS2 and GDPR readiness">
 <meta property="og:description" content="Auto-évaluation AI Act, DORA, NIS2 et RGPD dans le navigateur. Readiness self-assessment that runs on your device.">
 <meta property="og:type" content="website">
@@ -31,108 +33,113 @@
 <script src="./app.js" defer></script>
 <script src="./vendor/alpine-csp-3.17.6.min.js" defer></script>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 antialiased" x-data="app">
+<body class="min-h-screen" x-data="app">
 <noscript><p class="p-4 text-center font-semibold">Activez JavaScript pour utiliser cet outil. · Enable JavaScript to use this tool.</p></noscript>
-<header class="no-print sticky top-0 z-20 border-b border-slate-200 bg-white/95">
-  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2">
-    <p class="flex items-center gap-2 font-bold"><img src="./icons/icon.svg" alt="" width="32" height="32">Gapwiechter</p>
-    <div class="flex items-center gap-2">
+<header class="bar no-print">
+  <div class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-3 py-2 sm:px-4">
+    <p class="flex min-w-0 items-center gap-1.5 text-sm font-bold sm:gap-2 sm:text-base"><img class="hidden h-7 w-7 min-[360px]:block sm:h-8 sm:w-8" src="./icons/icon.svg" alt="" width="32" height="32"><span class="truncate">Gapwiechter</span></p>
+    <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
       <label class="sr-only" for="lang" x-text="t('language')">Langue</label>
-      <select id="lang" class="field w-auto" x-model="lang" x-on:change="setLang">
+      <select id="lang" class="field w-[7.5rem] px-1 text-[11px] sm:w-44 sm:px-3 sm:text-sm" x-model="lang" x-on:change="setLang">
         <option value="fr">Français</option><option value="en">English</option><option value="lb">Lëtzebuergesch</option><option value="de">Deutsch</option><option value="pt">Português</option><option value="it">Italiano</option><option value="es">Español</option>
       </select>
-      <button type="button" class="btn-soft" x-on:click="installApp" x-text="t('install')">Installer l’app</button>
+      <button type="button" id="install" class="btn-main min-w-[44px] px-3" x-show="!installed" x-on:click="installApp" :title="t('install')"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v11m0 0-4-4m4 4 4-4M4 17v3h16v-3"/></svg><span class="sr-only sm:not-sr-only" x-text="t('install')">Installer l’app</span></button>
     </div>
   </div>
-  <p x-cloak x-show="showHelp" class="mx-auto max-w-6xl px-4 pb-3 text-sm text-slate-700" x-text="t('installHelp')" role="status"></p>
+  <p x-cloak x-show="showHelp" class="mx-auto max-w-6xl px-4 pb-3 text-sm text-muted" x-text="t('installHelp')" role="status"></p>
 </header>
-<main class="mx-auto w-full max-w-6xl space-y-6 px-4 py-6">
-  <section class="rounded-3xl bg-gradient-to-br from-slate-900 to-sky-900 p-6 text-white sm:p-10">
-    <p class="text-xs font-semibold uppercase tracking-widest text-sky-300" x-text="t('tagline')">Auto-évaluation AI Act, DORA, NIS2 et RGPD</p>
-    <h1 class="mt-2 text-2xl font-extrabold sm:text-4xl" x-text="t('title')">Voyez vos écarts réglementaires en quelques minutes</h1>
-    <p class="mt-3 max-w-2xl text-slate-200" x-text="t('intro')">Décrivez le système, répondez aux contrôles applicables et exportez le plan d’action. Vos réponses restent sur cet appareil.</p>
-    <p class="mt-4 rounded-xl border border-white/20 bg-white/10 p-3 text-sm" x-text="t('notAdvice')">Outil d’aide : ce n’est ni un avis juridique, ni un audit, ni une certification.</p>
+<main class="mx-auto w-full max-w-6xl space-y-6 px-3 py-6 sm:px-4">
+  <p class="print-only text-sm font-semibold" x-text="printHead"></p>
+  <section class="space-y-3 py-2 sm:py-6">
+    <p class="badge" x-text="t('tagline')">Auto-évaluation AI Act, DORA, NIS2 et RGPD</p>
+    <h1 class="max-w-3xl text-3xl font-extrabold tracking-tight sm:text-4xl" x-text="t('title')">Voyez vos écarts réglementaires en quelques minutes</h1>
+    <p class="max-w-2xl text-muted" x-text="t('intro')">Décrivez le système, répondez aux contrôles applicables et exportez le plan d’action. Vos réponses restent sur cet appareil.</p>
+    <p class="text-xs text-muted" x-text="t('notAdvice')">Outil d’aide : ce n’est ni un avis juridique, ni un audit, ni une certification.</p>
   </section>
-  <section class="card" aria-labelledby="h-scope">
-    <h2 id="h-scope" class="text-lg font-bold" x-text="t('scope')">1. Périmètre</h2>
-    <div class="mt-4 grid gap-4 sm:grid-cols-2">
-      <label class="text-sm font-medium"><span x-text="t('role')">Votre rôle selon l’AI Act</span>
-        <select class="field mt-1" x-model="profile.role"><option value="deployer" x-text="t('deployer')">Déployeur</option><option value="provider" x-text="t('provider')">Fournisseur</option></select></label>
-      <label class="text-sm font-medium"><span x-text="t('use')">Catégorie du cas d’usage</span>
-        <select class="field mt-1" x-model="profile.use"><option value="minimal" x-text="t('useMinimal')">Risque minimal</option><option value="transparency" x-text="t('useTransparency')">Obligations de transparence</option><option value="high" x-text="t('useHigh')">Haut risque (annexe III)</option></select></label>
+  <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+    <div class="min-w-0 space-y-6">
+      <section class="card" aria-labelledby="h-scope">
+        <h2 id="h-scope" class="text-lg font-bold" x-text="t('scope')">1. Périmètre</h2>
+        <div class="mt-4 grid gap-4 sm:grid-cols-2">
+          <label class="text-sm font-medium text-muted"><span x-text="t('role')">Votre rôle selon l’AI Act</span>
+            <select class="field mt-1" x-model="profile.role"><option value="deployer" x-text="t('deployer')">Déployeur</option><option value="provider" x-text="t('provider')">Fournisseur</option></select></label>
+          <label class="text-sm font-medium text-muted"><span x-text="t('use')">Catégorie du cas d’usage</span>
+            <select class="field mt-1" x-model="profile.use"><option value="minimal" x-text="t('useMinimal')">Risque minimal</option><option value="transparency" x-text="t('useTransparency')">Obligations de transparence</option><option value="high" x-text="t('useHigh')">Haut risque (annexe III)</option></select></label>
+        </div>
+        <fieldset class="mt-4 grid gap-2 sm:grid-cols-2">
+          <legend class="sr-only" x-text="t('scope')">Périmètre</legend>
+          <label class="flex min-h-[44px] items-center gap-3 rounded-xl border border-line bg-field/60 px-3 py-2 text-sm"><input type="checkbox" class="check" x-model="profile.eu"><span x-text="t('eu')">Actif dans l’UE</span></label>
+          <label class="flex min-h-[44px] items-center gap-3 rounded-xl border border-line bg-field/60 px-3 py-2 text-sm"><input type="checkbox" class="check" x-model="profile.uk"><span x-text="t('uk')">Actif au Royaume-Uni</span></label>
+          <label class="flex min-h-[44px] items-center gap-3 rounded-xl border border-line bg-field/60 px-3 py-2 text-sm"><input type="checkbox" class="check" x-model="profile.financial"><span x-text="t('financial')">Entité financière (DORA)</span></label>
+          <label class="flex min-h-[44px] items-center gap-3 rounded-xl border border-line bg-field/60 px-3 py-2 text-sm"><input type="checkbox" class="check" x-model="profile.nis2"><span x-text="t('nis2')">Entité essentielle ou importante (NIS2)</span></label>
+          <label class="flex min-h-[44px] items-center gap-3 rounded-xl border border-line bg-field/60 px-3 py-2 text-sm"><input type="checkbox" class="check" x-model="profile.personal"><span x-text="t('personal')">Traite des données personnelles</span></label>
+        </fieldset>
+      </section>
+      <section class="card" aria-labelledby="h-controls">
+        <h2 id="h-controls" class="text-lg font-bold" x-text="t('controls')">2. Contrôles applicables</h2>
+        <p x-cloak x-show="ready && !list.length" class="mt-3 text-sm text-muted" x-text="t('none')"></p>
+        <div class="no-print mt-3 flex flex-wrap gap-2" role="group" :aria-label="t('filter')" id="filters">
+          <template x-for="p in pills" :key="p.code"><button type="button" class="min-h-[44px] rounded-full border px-4 text-xs font-semibold transition" :data-fw="p.code" :class="pillClass(p.code)" :aria-pressed="filter === p.code" x-on:click="setFilter" x-text="p.name"></button></template>
+        </div>
+        <progress id="progress" class="meter no-print mt-4" :max="result.total || 1" :value="result.answered" value="0" :aria-label="t('answered')"></progress>
+        <ul class="mt-4 space-y-3">
+          <template x-for="c in visible" :key="c.id">
+            <li class="rounded-xl border border-line bg-field/50 p-4 xl:flex xl:items-center xl:gap-4" :data-control="c.id">
+              <div class="min-w-0 xl:flex-1">
+                <p class="inline-block rounded-full border border-cobalt-glow/30 bg-cobalt/10 px-2.5 py-0.5 text-xs font-bold text-cobalt-glow"><span x-text="fwName(c.fw)"></span> · <span x-text="refOf(c)"></span></p>
+                <h3 class="mt-2 font-semibold" x-text="tx(c.t)"></h3>
+                <p class="mt-1 text-sm text-muted" x-text="tx(c.a)"></p>
+                <p class="mt-1 text-xs text-muted"><span x-text="date(c)"></span> · <a class="link no-print" :href="c.url" target="_blank" rel="noopener noreferrer" x-text="t('source')"></a></p>
+              </div>
+              <div class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:mt-0 xl:flex xl:shrink-0" role="group" :aria-label="tx(c.t)">
+                <button type="button" class="choice inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition" data-value="yes" :class="choiceClass(c.id,'yes')" :aria-pressed="is(c.id,'yes')" x-on:click="answer(c.id,'yes')"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span x-text="t('yes')">Oui</span></button>
+                <button type="button" class="choice inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition" data-value="partial" :class="choiceClass(c.id,'partial')" :aria-pressed="is(c.id,'partial')" x-on:click="answer(c.id,'partial')"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span x-text="t('partial')">Partiel</span></button>
+                <button type="button" class="choice inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition" data-value="no" :class="choiceClass(c.id,'no')" :aria-pressed="is(c.id,'no')" x-on:click="answer(c.id,'no')"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m6 6 12 12"/></svg><span x-text="t('no')">Non</span></button>
+                <button type="button" class="choice inline-flex min-h-[44px] items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-xs font-semibold transition" data-value="na" :class="choiceClass(c.id,'na')" :aria-pressed="is(c.id,'na')" x-on:click="answer(c.id,'na')"><span x-text="t('na')">Sans objet</span></button>
+              </div>
+            </li>
+          </template>
+        </ul>
+      </section>
     </div>
-    <fieldset class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-      <legend class="sr-only" x-text="t('scope')">Périmètre</legend>
-      <label class="flex min-h-[44px] items-center gap-3 text-sm"><input type="checkbox" class="h-5 w-5" x-model="profile.eu"><span x-text="t('eu')">Actif dans l’UE</span></label>
-      <label class="flex min-h-[44px] items-center gap-3 text-sm"><input type="checkbox" class="h-5 w-5" x-model="profile.uk"><span x-text="t('uk')">Actif au Royaume-Uni</span></label>
-      <label class="flex min-h-[44px] items-center gap-3 text-sm"><input type="checkbox" class="h-5 w-5" x-model="profile.financial"><span x-text="t('financial')">Entité financière (DORA)</span></label>
-      <label class="flex min-h-[44px] items-center gap-3 text-sm"><input type="checkbox" class="h-5 w-5" x-model="profile.nis2"><span x-text="t('nis2')">Entité essentielle ou importante (NIS2)</span></label>
-      <label class="flex min-h-[44px] items-center gap-3 text-sm"><input type="checkbox" class="h-5 w-5" x-model="profile.personal"><span x-text="t('personal')">Traite des données personnelles</span></label>
-    </fieldset>
-  </section>
-  <div class="grid items-start gap-6 lg:grid-cols-3">
-    <section class="card lg:col-span-2" aria-labelledby="h-controls">
-      <h2 id="h-controls" class="text-lg font-bold" x-text="t('controls')">2. Contrôles applicables</h2>
-      <p x-cloak x-show="ready && !list.length" class="mt-3 text-sm text-slate-700" x-text="t('none')"></p>
-      <div class="no-print mt-3 flex flex-wrap gap-2" role="group" :aria-label="t('filter')" id="filters">
-        <template x-for="p in pills" :key="p.code"><button type="button" class="min-h-[44px] rounded-full border px-4 text-xs font-semibold" :data-fw="p.code" :class="pillClass(p.code)" :aria-pressed="filter === p.code" x-on:click="setFilter" x-text="p.name"></button></template>
-      </div>
-      <progress id="progress" class="no-print mt-3 h-2 w-full" :max="result.total || 1" :value="result.answered" value="0" :aria-label="t('answered')"></progress>
-      <ul class="mt-4 space-y-3">
-        <template x-for="c in visible" :key="c.id">
-          <li class="rounded-xl border border-slate-200 p-4" :data-control="c.id">
-            <p class="text-xs font-bold text-sky-800"><span x-text="c.fw"></span> · <span x-text="c.ref"></span></p>
-            <h3 class="mt-1 font-semibold" x-text="tx(c.t)"></h3>
-            <p class="mt-1 text-sm text-slate-700" x-text="tx(c.a)"></p>
-            <p class="mt-1 text-xs text-slate-600"><span x-text="date(c)"></span> · <a class="underline" :href="c.url" target="_blank" rel="noopener noreferrer" x-text="t('source')"></a></p>
-            <div class="mt-3 grid grid-cols-4 gap-2" role="group" :aria-label="tx(c.t)">
-              <button type="button" class="min-h-[44px] rounded-lg border text-xs font-semibold" data-value="yes" :class="choiceClass(c.id,'yes')" :aria-pressed="is(c.id,'yes')" x-on:click="answer(c.id,'yes')" x-text="t('yes')">Oui</button>
-              <button type="button" class="min-h-[44px] rounded-lg border text-xs font-semibold" data-value="partial" :class="choiceClass(c.id,'partial')" :aria-pressed="is(c.id,'partial')" x-on:click="answer(c.id,'partial')" x-text="t('partial')">Partiel</button>
-              <button type="button" class="min-h-[44px] rounded-lg border text-xs font-semibold" data-value="no" :class="choiceClass(c.id,'no')" :aria-pressed="is(c.id,'no')" x-on:click="answer(c.id,'no')" x-text="t('no')">Non</button>
-              <button type="button" class="min-h-[44px] rounded-lg border text-xs font-semibold" data-value="na" :class="choiceClass(c.id,'na')" :aria-pressed="is(c.id,'na')" x-on:click="answer(c.id,'na')" x-text="t('na')">N/A</button>
-            </div>
-          </li>
-        </template>
-      </ul>
-    </section>
-    <aside class="space-y-4 lg:sticky lg:top-20">
+    <aside class="space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto">
       <section class="card text-center" aria-labelledby="h-result" aria-live="polite">
         <h2 id="h-result" class="text-lg font-bold" x-text="t('result')">3. Résultat</h2>
-        <div class="relative mx-auto mt-3 h-36 w-36">
-          <svg viewBox="0 0 120 120" class="h-36 w-36 -rotate-90" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="12" stroke-linecap="round" stroke-dasharray="327" :stroke-dashoffset="offset" stroke-dashoffset="327" :class="tierColor" class="transition-all duration-500"/></svg>
+        <div class="relative mx-auto mt-4 h-36 w-36">
+          <svg viewBox="0 0 120 120" class="h-36 w-36 -rotate-90 overflow-visible" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#1E2C42" stroke-width="10"/><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-dasharray="327" :stroke-dashoffset="offset" stroke-dashoffset="327" :class="tierColor" class="ring-glow transition-all duration-500"/></svg>
           <p class="absolute inset-0 flex items-center justify-center text-3xl font-black tabular-nums" id="score" x-text="result.percent + '%'">0%</p>
         </div>
-        <p class="mt-2 font-semibold" id="tier" x-text="t('tier_' + result.tier)">Évaluation incomplète</p>
-        <p class="text-sm text-slate-600"><span x-text="result.answered + ' / ' + result.total"></span> <span x-text="t('answered')"></span></p>
-        <p class="mt-2 text-xs text-slate-600" x-text="t('engine')">Calcul déterministe, sans modèle d’IA : moyenne pondérée de vos réponses.</p>
+        <p class="mt-3 font-semibold" id="tier" x-text="t('tier_' + result.tier)">Évaluation incomplète</p>
+        <p class="text-sm text-muted"><span x-text="result.answered + ' / ' + result.total"></span> <span x-text="t('answered')"></span></p>
+        <p class="mt-2 text-xs text-muted" x-text="t('engine')">Calcul déterministe, sans modèle d’IA : moyenne pondérée de vos réponses.</p>
       </section>
-      <p x-cloak x-show="banned" class="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm font-semibold text-rose-900" role="alert" x-text="t('banned')"></p>
+      <p x-cloak x-show="banned" class="rounded-2xl border border-rose-400/50 bg-rose-500/10 p-4 text-sm font-semibold text-rose-200" role="alert" x-text="t('banned')"></p>
       <section class="card" aria-labelledby="h-plan">
         <h2 id="h-plan" class="font-bold" x-text="t('plan')">Plan d’action priorisé</h2>
-        <p x-show="!plan.length" class="mt-2 text-sm text-slate-600" x-text="t('noGaps')">Aucun écart déclaré pour l’instant.</p>
-        <ol class="mt-2 list-decimal space-y-2 pl-5 text-sm" id="plan">
-          <template x-for="c in plan" :key="c.id"><li><strong x-text="tx(c.t)"></strong><br><span x-text="tx(c.a)"></span> <span class="text-slate-600" x-text="'(' + c.fw + ', ' + c.ref + ')'"></span></li></template>
+        <p x-show="!plan.length" class="mt-3 rounded-xl border border-dashed border-line p-4 text-center text-sm text-muted" x-text="t('noGaps')">Aucun écart déclaré pour l’instant.</p>
+        <ol class="mt-3 list-decimal space-y-3 pl-5 text-sm" id="plan">
+          <template x-for="c in plan" :key="c.id"><li><strong x-text="tx(c.t)"></strong><br><span x-text="tx(c.a)"></span> <span class="text-muted" x-text="'(' + fwName(c.fw) + ', ' + refOf(c) + ')'"></span></li></template>
         </ol>
       </section>
       <section class="card no-print space-y-2">
-        <button type="button" id="export" class="btn-main w-full" x-on:click="exportJson" x-text="t('exportJson')">Exporter en JSON</button>
-        <button type="button" class="btn-soft w-full" x-on:click="printReport" x-text="t('print')">Imprimer / PDF</button>
-        <label class="btn-soft w-full cursor-pointer focus-within:outline"><span x-text="t('verify')">Vérifier un rapport</span><input id="verify" type="file" accept="application/json,.json" class="sr-only" x-on:change="verifyFile"></label>
+        <button type="button" id="export" class="btn-main w-full" x-on:click="exportJson"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg><span x-text="t('exportJson')">Exporter en JSON</span></button>
+        <button type="button" class="btn-soft w-full" x-on:click="printReport"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5M7 17H4v-6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6h-3M7 14h10v6H7z"/></svg><span x-text="t('print')">Imprimer / PDF</span></button>
+        <label class="btn-soft w-full cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-cobalt-glow"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 14l2 2 4-4"/></svg><span x-text="t('verify')">Vérifier un rapport</span><input id="verify" type="file" accept="application/json,.json" class="sr-only" x-on:change="verifyFile"></label>
         <p x-cloak x-show="verified" id="verified" role="status" class="text-sm font-semibold" x-text="t(verified === 'ok' ? 'verifyOk' : 'verifyBad')"></p>
         <button type="button" id="resume" x-cloak x-show="draft" class="btn-main w-full" x-on:click="resume" x-text="t('resume')"></button>
         <p x-cloak x-show="resumed" id="resumed" role="status" class="text-sm font-semibold" x-text="t('resumed')"></p>
-        <p class="text-xs text-slate-600" x-text="t('hashNote')"></p>
-        <label class="flex min-h-[44px] items-center gap-3 text-sm"><input type="checkbox" class="h-5 w-5" x-model="remember" x-on:change="persist"><span x-text="t('save')">Mémoriser mes réponses sur cet appareil</span></label>
-        <p x-cloak x-show="atRisk" id="unsaved" class="rounded-lg bg-amber-50 p-2 text-xs text-amber-900" x-text="t('unsaved')"></p>
-        <button type="button" class="btn-soft w-full" x-on:click="reset" x-text="t('reset')">Tout effacer</button>
+        <p class="text-xs text-muted" x-text="t('hashNote')"></p>
+        <label class="flex min-h-[44px] items-center gap-3 text-sm"><input type="checkbox" id="remember" class="check" x-model="remember" x-on:change="persist"><span x-text="t('save')">Mémoriser mes réponses sur cet appareil</span></label>
+        <p x-cloak x-show="atRisk" id="unsaved" class="rounded-lg border border-amber-400/40 bg-amber-400/10 p-2 text-xs text-amber-200" x-text="t('unsaved')"></p>
+        <button type="button" id="reset" class="btn-danger w-full" x-on:click="reset"><svg viewBox="0 0 24 24" class="h-4 w-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span x-text="t('reset')">Tout effacer</span></button>
       </section>
     </aside>
   </div>
 </main>
-<footer class="mx-auto max-w-6xl space-y-1 px-4 py-6 text-xs text-slate-600">
+<footer class="mx-auto max-w-6xl space-y-1 border-t border-line px-4 py-6 text-xs text-muted">
   <p x-text="t('purpose')">Projet technologique et didactique, gratuit, au bénéfice du public. Ouvert au dialogue et au règlement à l’amiable.</p>
-  <p x-text="t('reviewed')">Contenu revu le 16/12/2026. Vérifiez toujours les textes officiels.</p>
-  <p><a class="underline" href="./legal" x-text="t('privacy')">Confidentialité et mentions légales</a> · © 2026 L.G.D. / SUN CODE .dev Solutions · <a class="underline" href="mailto:contact@digitalprojects.dev">contact@digitalprojects.dev</a></p>
+  <p x-text="t('reviewed')">Contenu revu le 17/12/2026. Vérifiez toujours les textes officiels.</p>
+  <p><a class="link" href="./legal" x-text="t('privacy')">Confidentialité et mentions légales</a> · © 2026 L.G.D. / SUN CODE .dev Solutions · <a class="link" href="mailto:contact@digitalprojects.dev">contact@digitalprojects.dev</a></p>
 </footer>
 </body>
 </html>

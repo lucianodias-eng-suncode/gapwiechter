@@ -51,7 +51,7 @@ class GapwiechterTests(PlatformTests, AppTest):
         page = self.open()
         page.locator('[data-value="yes"]').first.click()
         self.assertIsNone(page.evaluate("localStorage.getItem('gapwiechter.v1')"))
-        page.get_by_role("checkbox").last.check()
+        page.check("#remember")
         self.assertIn("yes", page.evaluate("localStorage.getItem('gapwiechter.v1')"))
 
     def test_all_not_applicable_is_not_scored_as_low(self):
@@ -70,9 +70,13 @@ class GapwiechterTests(PlatformTests, AppTest):
 
     def test_reset_erases_the_stored_answers(self):
         page = self.open()
-        page.get_by_role("checkbox").last.check()
+        page.check("#remember")
         page.locator('[data-value="yes"]').first.click()
-        page.locator("aside button").last.click()
+        page.once("dialog", lambda d: d.dismiss())
+        page.click("#reset")
+        self.assertIsNotNone(page.evaluate("localStorage.getItem('gapwiechter.v1')"), "a dismissed confirmation must keep the answers")
+        page.once("dialog", lambda d: d.accept())
+        page.click("#reset")
         self.assertIsNone(page.evaluate("localStorage.getItem('gapwiechter.v1')"))
 
 
@@ -134,6 +138,23 @@ class GapwiechterTests(PlatformTests, AppTest):
         page.wait_for_selector("#unsaved:visible")
         blocked = "(() => { const e = new Event('beforeunload', {cancelable: true}); window.dispatchEvent(e); return e.defaultPrevented; })()"
         self.assertTrue(page.evaluate(blocked))
-        page.get_by_role("checkbox").last.check()
+        page.check("#remember")
         page.wait_for_selector("#unsaved", state="hidden")
         self.assertFalse(page.evaluate(blocked))
+
+    def test_framework_names_and_law_reference_follow_the_language(self):
+        page = self.open(locale="de-DE")
+        page.wait_for_selector("[data-control]")
+        self.assertEqual(page.inner_text('#filters [data-fw="GDPR"]'), "DSGVO")
+        page.get_by_role("checkbox", name="Wesentliche oder wichtige Einrichtung (NIS2)").check()
+        wait_js(page, "document.body.textContent.includes('Gesetz vom 5.5.2026')")
+
+    def test_printing_keeps_the_selected_answer_readable(self):
+        page = self.open(locale="en-GB")
+        first = page.locator("[data-control]").first
+        first.locator('[data-value="partial"]').click()
+        page.emulate_media(media="print")
+        self.assertTrue(first.locator('[data-value="partial"]').is_visible())
+        self.assertFalse(first.locator('[data-value="yes"]').is_visible())
+        self.assertEqual(first.locator('[data-value="partial"]').evaluate("e => getComputedStyle(e).color"), "rgb(0, 0, 0)")
+        self.assertFalse(page.locator("#export").is_visible())
