@@ -1,0 +1,62 @@
+# Gapwiechter
+
+[![CI](https://github.com/lucianodias-eng-suncode/gapwiechter/actions/workflows/ci.yml/badge.svg)](https://github.com/lucianodias-eng-suncode/gapwiechter/actions/workflows/ci.yml)
+
+Readiness self-assessment for the EU AI Act, DORA, NIS2 and GDPR that runs entirely in the browser.
+
+**Live:** https://gapwiechter.pages.dev/ · **Zip:** https://github.com/lucianodias-eng-suncode/gapwiechter/releases/latest/download/gapwiechter.zip · **Brief:** [gapwiechter-dec-2026.pdf](gapwiechter-dec-2026.pdf) · **Manual FR/EN/LB:** [docs/gapwiechter-manual-fr-en-lb-dec-2026.pdf](docs/gapwiechter-manual-fr-en-lb-dec-2026.pdf)
+
+## The problem
+
+Small and mid-size teams do not know which obligations apply to them or where their gaps are, and hesitate to type that information into an online service.
+
+Pick your scope, answer the controls that apply, get a weighted score, a prioritised action plan and a report whose changes can be detected with SHA-256.
+
+## Verify in two minutes
+
+```bash
+git clone https://github.com/lucianodias-eng-suncode/gapwiechter && cd gapwiechter
+python3 -m pip install -r requirements.txt && python3 -m playwright install chromium
+python3 -m unittest discover -s tests -t .
+```
+
+On Linux also run `python3 -m playwright install-deps chromium`. On Windows use `py` instead of `python3`. No account or API key is needed. Python 3.11 or newer.
+
+| Claim | Evidence |
+|---|---|
+| Scoring is deterministic | [`tests/test_gapwiechter.py`](tests/test_gapwiechter.py): `test_scoring_rules` |
+| Scope filters the controls | [`tests/test_gapwiechter.py`](tests/test_gapwiechter.py): `test_scope_filters_the_controls` |
+| Exported report detects changes | [`tests/test_gapwiechter.py`](tests/test_gapwiechter.py): `test_answering_builds_the_plan_and_the_report_verifies` |
+| Answers stored only on request | [`tests/test_gapwiechter.py`](tests/test_gapwiechter.py): `test_answers_are_stored_only_on_request` |
+| Tampered storage is ignored | [`tests/test_gapwiechter.py`](tests/test_gapwiechter.py): `test_tampered_storage_is_ignored` |
+| No third-party requests, clean console | `tests/common_browser.py`: `test_loads_without_errors_or_third_party_requests` |
+| Strict CSP, no inline code | `tests/test_static.py`: `test_csp_is_strict`, `test_no_inline_script_or_style` |
+
+## How it works
+
+```mermaid
+flowchart LR
+  U["Browser"] --> UI["public/index.html + app.js"]
+  UI --> E["public/engine.js (pure rules)"]
+  U --> SW["sw.js offline cache"]
+```
+
+Static files only: HTML, Alpine.js (CSP build, self-hosted), Tailwind CSS built by the standalone binary. No Node.js, no server code, no analytics.
+
+## Publish on Cloudflare Pages
+
+Connect this repository, leave the build command empty and set the output directory to `public`. Security headers come from `public/_headers`. Any static host works if it sends the same headers over HTTPS.
+
+## Supported platforms
+
+CI: Linux, macOS and Windows with Chromium, Firefox and WebKit, plus phone emulation (Pixel on Chromium, iPhone on WebKit). Emulation is not a real device: physical iPhone, iPad and Android devices have not been tested. Offline behaviour is tested on Chromium.
+
+## Limits
+
+It is not legal advice, an audit or a certification. Weights and thresholds are design choices, not taken from any law. Dates must be checked against the official texts. Luxembourgish and other translations have not been reviewed by native speakers.
+
+## Purpose, privacy and contact
+
+A free technology and educational project for the public benefit, open to dialogue and amicable resolution. See [LEGAL.md](LEGAL.md) and [SECURITY.md](SECURITY.md). Contact: contact@digitalprojects.dev
+
+MIT License, (c) 2026 L.G.D. / SUN CODE .dev Solutions.
