@@ -1,6 +1,6 @@
 import json
 
-from tests.common import AppTest
+from tests.common import AppTest, wait_js
 from tests.common_browser import PlatformTests
 
 
@@ -44,7 +44,7 @@ class GapwiechterTests(PlatformTests, AppTest):
         self.assertIn("confirmed", page.inner_text("#verified"))
         report["result"]["percent"] = 100
         page.set_input_files("#verify", files=[{"name": "r.json", "mimeType": "application/json", "buffer": json.dumps(report).encode()}])
-        page.wait_for_function("document.querySelector('#verified').textContent.includes('changed')")
+        wait_js(page, "document.querySelector('#verified').textContent.includes('changed')")
         self.assertEqual(self.problems, [])
 
     def test_answers_are_stored_only_on_request(self):

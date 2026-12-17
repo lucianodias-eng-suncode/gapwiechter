@@ -6,6 +6,8 @@ Readiness self-assessment for the EU AI Act, DORA, NIS2 and GDPR that runs entir
 
 **Live:** https://gapwiechter.pages.dev/ · **Zip:** https://github.com/lucianodias-eng-suncode/gapwiechter/releases/latest/download/gapwiechter.zip · **Brief:** [gapwiechter-dec-2026.pdf](gapwiechter-dec-2026.pdf) · **Manual FR/EN/LB:** [docs/gapwiechter-manual-fr-en-lb-dec-2026.pdf](docs/gapwiechter-manual-fr-en-lb-dec-2026.pdf)
 
+Verify the zip was built by this repository's CI: `gh attestation verify gapwiechter.zip -R lucianodias-eng-suncode/gapwiechter`
+
 ## The problem
 
 Small and mid-size teams do not know which obligations apply to them or where their gaps are, and hesitate to type that information into an online service.
