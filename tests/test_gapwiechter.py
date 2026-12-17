@@ -8,7 +8,7 @@ class GapwiechterTests(PlatformTests, AppTest):
     def test_nothing_is_preselected(self):
         page = self.open()
         self.assertEqual(page.inner_text("#score"), "0%")
-        self.assertEqual(page.locator('[aria-pressed="true"]').count(), 0)
+        self.assertEqual(page.locator('[data-value][aria-pressed="true"]').count(), 0)
 
     def test_scope_filters_the_controls(self):
         page = self.open()
@@ -75,3 +75,65 @@ class GapwiechterTests(PlatformTests, AppTest):
         page.locator("aside button").last.click()
         self.assertIsNone(page.evaluate("localStorage.getItem('gapwiechter.v1')"))
 
+
+    def export_report(self, page):
+        with page.expect_download() as info:
+            page.click("#export")
+        with open(info.value.path(), encoding="utf-8") as handle:
+            return json.load(handle)
+
+    def load_report(self, page, report):
+        page.set_input_files("#verify", files=[{"name": "r.json", "mimeType": "application/json", "buffer": json.dumps(report).encode()}])
+
+    def test_export_titles_follow_the_chosen_language(self):
+        page = self.open(locale="pt-BR")
+        page.locator('[data-value="no"]').first.click()
+        control = self.export_report(page)["controls"][0]
+        self.assertEqual(control["title"], page.evaluate("GW_CONTROLS[0].t[4]"))
+        self.assertEqual(control["titleEn"], page.evaluate("GW_CONTROLS[0].t[1]"))
+
+    def test_a_verified_report_can_be_resumed(self):
+        page = self.open(locale="en-GB")
+        page.locator('[data-value="partial"]').first.click()
+        report = self.export_report(page)
+        page.reload()
+        page.wait_for_selector("[data-control]")
+        self.load_report(page, report)
+        page.click("#resume")
+        page.wait_for_selector("#resumed:visible")
+        self.assertEqual(page.locator('[data-value="partial"][aria-pressed="true"]').count(), 1)
+        report["result"]["percent"] = 100
+        self.load_report(page, report)
+        wait_js(page, "document.querySelector('#verified').textContent.includes('changed')")
+        self.assertFalse(page.is_visible("#resume"), "a tampered report must not be resumable")
+        self.assertEqual(self.problems, [])
+
+    def test_framework_filter_and_progress(self):
+        page = self.open(locale="en-GB")
+        page.wait_for_selector("[data-control]")
+        total = page.evaluate("Number(document.querySelector('#progress').max)")
+        page.click('#filters [data-fw="GDPR"]')
+        wait_js(page, "[...document.querySelectorAll('[data-control]')].every(e => e.dataset.control.startsWith('gdpr-'))")
+        page.locator('[data-value="yes"]').first.click()
+        self.assertEqual(page.evaluate("Number(document.querySelector('#progress').value)"), 1)
+        self.assertEqual(page.evaluate("Number(document.querySelector('#progress').max)"), total, "filtering must not change the score base")
+        page.click('#filters [data-fw=""]')
+        wait_js(page, f"document.querySelectorAll('[data-control]').length === {total}")
+
+    def test_filter_is_dropped_when_the_scope_removes_it(self):
+        page = self.open(locale="en-GB")
+        page.click('#filters [data-fw="GDPR"]')
+        page.get_by_role("checkbox", name="Processes personal data").uncheck()
+        wait_js(page, "document.querySelector('#filters [data-fw=\"\"]').getAttribute('aria-pressed') === 'true'")
+        self.assertGreater(page.locator("[data-control]").count(), 0)
+
+    def test_unsaved_answers_are_flagged_until_saved_or_exported(self):
+        page = self.open()
+        self.assertFalse(page.is_visible("#unsaved"))
+        page.locator('[data-value="yes"]').first.click()
+        page.wait_for_selector("#unsaved:visible")
+        blocked = "(() => { const e = new Event('beforeunload', {cancelable: true}); window.dispatchEvent(e); return e.defaultPrevented; })()"
+        self.assertTrue(page.evaluate(blocked))
+        page.get_by_role("checkbox").last.check()
+        page.wait_for_selector("#unsaved", state="hidden")
+        self.assertFalse(page.evaluate(blocked))

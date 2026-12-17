@@ -74,6 +74,10 @@
     <section class="card lg:col-span-2" aria-labelledby="h-controls">
       <h2 id="h-controls" class="text-lg font-bold" x-text="t('controls')">2. Contrôles applicables</h2>
       <p x-cloak x-show="ready && !list.length" class="mt-3 text-sm text-slate-700" x-text="t('none')"></p>
+      <div class="no-print mt-3 flex flex-wrap gap-2" role="group" :aria-label="t('filter')" id="filters">
+        <template x-for="p in pills" :key="p.code"><button type="button" class="min-h-[44px] rounded-full border px-4 text-xs font-semibold" :data-fw="p.code" :class="pillClass(p.code)" :aria-pressed="filter === p.code" x-on:click="setFilter" x-text="p.name"></button></template>
+      </div>
+      <progress id="progress" class="no-print mt-3 h-2 w-full" :max="result.total || 1" :value="result.answered" value="0" :aria-label="t('answered')"></progress>
       <ul class="mt-4 space-y-3">
         <template x-for="c in visible" :key="c.id">
           <li class="rounded-xl border border-slate-200 p-4" :data-control="c.id">
@@ -115,8 +119,11 @@
         <button type="button" class="btn-soft w-full" x-on:click="printReport" x-text="t('print')">Imprimer / PDF</button>
         <label class="btn-soft w-full cursor-pointer focus-within:outline"><span x-text="t('verify')">Vérifier un rapport</span><input id="verify" type="file" accept="application/json,.json" class="sr-only" x-on:change="verifyFile"></label>
         <p x-cloak x-show="verified" id="verified" role="status" class="text-sm font-semibold" x-text="t(verified === 'ok' ? 'verifyOk' : 'verifyBad')"></p>
+        <button type="button" id="resume" x-cloak x-show="draft" class="btn-main w-full" x-on:click="resume" x-text="t('resume')"></button>
+        <p x-cloak x-show="resumed" id="resumed" role="status" class="text-sm font-semibold" x-text="t('resumed')"></p>
         <p class="text-xs text-slate-600" x-text="t('hashNote')"></p>
         <label class="flex min-h-[44px] items-center gap-3 text-sm"><input type="checkbox" class="h-5 w-5" x-model="remember" x-on:change="persist"><span x-text="t('save')">Mémoriser mes réponses sur cet appareil</span></label>
+        <p x-cloak x-show="atRisk" id="unsaved" class="rounded-lg bg-amber-50 p-2 text-xs text-amber-900" x-text="t('unsaved')"></p>
         <button type="button" class="btn-soft w-full" x-on:click="reset" x-text="t('reset')">Tout effacer</button>
       </section>
     </aside>

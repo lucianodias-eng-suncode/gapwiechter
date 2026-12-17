@@ -14,6 +14,8 @@ Small and mid-size teams do not know which obligations apply to them or where th
 
 Pick your scope, answer the controls that apply, get a weighted score, a prioritised action plan and a report whose changes can be detected with SHA-256.
 
+Filter the controls by framework, follow a progress bar, export a report with titles in the chosen language (plus English), and reload a verified report to continue later. Unsaved answers are flagged before the tab closes. The SHA-256 checksum detects changes but is not a signature.
+
 ## Verify in two minutes
 
 ```bash
@@ -26,6 +28,8 @@ On Linux also run `python3 -m playwright install-deps chromium`. On Windows use 
 
 | Claim | Evidence |
 |---|---|
+| A verified report can be resumed, a tampered one cannot | [`tests/test_gapwiechter.py`](tests/test_gapwiechter.py): `test_a_verified_report_can_be_resumed` |
+| Exported titles follow the chosen language | [`tests/test_gapwiechter.py`](tests/test_gapwiechter.py): `test_export_titles_follow_the_chosen_language` |
 | Scoring is deterministic | [`tests/test_gapwiechter.py`](tests/test_gapwiechter.py): `test_scoring_rules` |
 | Scope filters the controls | [`tests/test_gapwiechter.py`](tests/test_gapwiechter.py): `test_scope_filters_the_controls` |
 | Exported report detects changes | [`tests/test_gapwiechter.py`](tests/test_gapwiechter.py): `test_answering_builds_the_plan_and_the_report_verifies` |

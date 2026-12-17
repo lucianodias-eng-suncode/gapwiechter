@@ -27,6 +27,8 @@ document.addEventListener("alpine:init", function () {
       showHelp: false, verified: "", languages: Core.LANGS.map(function (c, i) { return { code: c, name: Core.NAMES[i] }; }),
       ready: false,
       shown: 0,
+      filter: "", draft: null, resumed: false, dirty: false,
+      frameworkChoices: ["", "EU AI Act", "DORA", "NIS2", "GDPR"],
       init: function () {
         this.lang = Core.detect(Core.store("gapwiechter.lang"), navigator.languages || [navigator.language]);
         document.documentElement.lang = this.lang;
@@ -44,7 +46,14 @@ document.addEventListener("alpine:init", function () {
             if (self.shown < GW_CONTROLS.length) setTimeout(paint, 0);
           })();
         });
-        this.$watch("profile", function () { self.persist(); });
+        this.$watch("profile", function () {
+          if (self.filter && !self.list.some(function (c) { return c.fw.indexOf(self.filter) === 0; })) self.filter = "";
+          self.persist();
+        });
+        /* Warn before leaving only when answers would be lost: not stored and not exported since the last change. */
+        window.addEventListener("beforeunload", function (e) {
+          if (self.atRisk) { e.preventDefault(); e.returnValue = ""; }
+        });
       },
       t: function (k) { return Core.pick(UI[k], this.lang); },
       tx: function (entry) { return Core.pick(entry, this.lang); },
@@ -53,13 +62,25 @@ document.addEventListener("alpine:init", function () {
         Core.store(KEY, this.remember ? JSON.stringify({ profile: this.profile, answers: this.answers }) : null);
       },
       get list() { return this.ready ? GW.applicable(GW_CONTROLS, this.profile) : []; },
-      get visible() { return this.list.slice(0, this.shown); },
+      get visible() {
+        var f = this.filter;
+        return this.list.slice(0, this.shown).filter(function (c) { return !f || c.fw.indexOf(f) === 0; });
+      },
+      get pills() {
+        var list = this.list, self = this;
+        return this.frameworkChoices.filter(function (f) {
+          return !f || list.some(function (c) { return c.fw.indexOf(f) === 0; });
+        }).map(function (f) { return { code: f, name: f || self.t("all") }; });
+      },
+      pillClass: function (code) { return this.filter === code ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700"; },
+      setFilter: function (event) { this.filter = event.currentTarget.dataset.fw; },
+      get atRisk() { return this.dirty && !this.remember && Object.keys(this.answers).length > 0; },
       get result() { return GW.score(this.list, this.answers); },
       get plan() { return GW.gaps(this.list, this.answers); },
       get offset() { return 327 - 327 * this.result.percent / 100; },
       get tierColor() { return { open: "text-slate-400", none: "text-slate-400", high: "text-emerald-400", mid: "text-amber-400", low: "text-rose-400" }[this.result.tier]; },
       get banned() { var a = this.answers["ai-prohibited"]; return this.profile.eu && (a === "no" || a === "partial"); },
-      answer: function (id, value) { this.answers[id] = value; this.persist(); },
+      answer: function (id, value) { this.answers[id] = value; this.dirty = true; this.resumed = false; this.persist(); },
       is: function (id, value) { return this.answers[id] === value; },
       choiceClass: function (id, value) {
         return this.is(id, value) ? "border-slate-900 bg-slate-900 text-white" : "border-slate-300 bg-white text-slate-700 hover:bg-slate-100";
@@ -67,31 +88,48 @@ document.addEventListener("alpine:init", function () {
       date: function (c) {
         var d = new Date(c.since + "T12:00:00Z");
         var label = c.since <= new Date().toISOString().slice(0, 10) ? this.t("since") : this.t("from");
-        var locale = { lb: "de-LU", en: "en-GB" }[this.lang] || this.lang;
+        var locale = { lb: "de-LU", en: "en-GB", pt: "pt-PT" }[this.lang] || this.lang;
         return label + " " + d.toLocaleDateString(locale, { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "UTC" });
       },
       exportJson: function () {
         var self = this;
         var report = {
-          product: "Gapwiechter", version: "1.0.0", generatedAt: new Date().toISOString(), language: this.lang,
-          disclaimer: Core.pick(UI.notAdvice, "en"), profile: Object.assign({}, this.profile), result: this.result,
+          product: "Gapwiechter", version: "1.1.0", generatedAt: new Date().toISOString(), language: this.lang,
+          disclaimer: Core.pick(UI.notAdvice, this.lang), disclaimerEn: Core.pick(UI.notAdvice, "en"), profile: Object.assign({}, this.profile), result: this.result,
           controls: this.list.map(function (c) {
-            return { id: c.id, framework: c.fw, reference: c.ref, title: c.t[1], weight: c.weight, answer: self.answers[c.id] || null };
+            return { id: c.id, framework: c.fw, reference: c.ref, title: Core.pick(c.t, self.lang), titleEn: c.t[1], weight: c.weight, answer: self.answers[c.id] || null };
           })
         };
         GW.seal(JSON.parse(JSON.stringify(report))).then(function (sealed) {
           Core.download("gapwiechter-report-" + report.generatedAt.slice(0, 10) + ".json", JSON.stringify(sealed, null, 2), "application/json");
+          self.dirty = false;
         });
       },
       verifyFile: function (event) {
         var self = this, input = event.target, file = input.files && input.files[0];
         if (!file) return;
-        var done = function (ok) { self.verified = ok ? "ok" : "bad"; input.value = ""; };
+        var report = null;
+        self.draft = null; self.resumed = false; self.verified = "";
+        var done = function (ok) {
+          self.verified = ok ? "ok" : "bad"; input.value = "";
+          if (ok && report && report.product === "Gapwiechter" && Array.isArray(report.controls)) self.draft = report;
+        };
         if (file.size > 1000000) { done(false); return; }
-        file.text().then(function (text) { return GW.verify(JSON.parse(text)); }).then(done, function () { done(false); });
+        file.text().then(function (text) { report = JSON.parse(text); return GW.verify(report); }).then(done, function () { done(false); });
+      },
+      /* A verified report is still untrusted input: the same allow-lists as for stored data apply. */
+      resume: function () {
+        if (!this.draft) return;
+        if (Object.keys(this.answers).length && !window.confirm(this.t("replace"))) return;
+        var raw = {};
+        this.draft.controls.forEach(function (c) { if (c && typeof c.id === "string") raw[c.id] = c.answer; });
+        this.profile = cleanProfile(this.draft.profile);
+        this.answers = cleanAnswers(raw);
+        this.filter = ""; this.draft = null; this.resumed = true; this.dirty = false;
+        this.persist();
       },
       printReport: function () { window.print(); },
-      reset: function () { this.answers = {}; this.profile = Object.assign({}, DEFAULT); this.verified = ""; this.remember = false; Core.store(KEY, null); },
+      reset: function () { this.filter = ""; this.draft = null; this.resumed = false; this.dirty = false; this.answers = {}; this.profile = Object.assign({}, DEFAULT); this.verified = ""; this.remember = false; Core.store(KEY, null); },
       installApp: function () { if (!Core.install()) this.showHelp = !this.showHelp; }
     };
   });
