@@ -111,7 +111,7 @@ document.addEventListener("alpine:init", function () {
       exportJson: function () {
         var self = this;
         var report = {
-          product: "Gapwiechter", version: "1.2.0", generatedAt: new Date().toISOString(), language: this.lang,
+          product: "Gapwiechter", version: "1.2.1", generatedAt: new Date().toISOString(), language: this.lang,
           disclaimer: Core.pick(UI.notAdvice, this.lang), disclaimerEn: Core.pick(UI.notAdvice, "en"), profile: Object.assign({}, this.profile), result: this.result,
           controls: this.list.map(function (c) {
             return { id: c.id, framework: c.fw, reference: Array.isArray(c.ref) ? Core.pick(c.ref, self.lang) : c.ref, title: Core.pick(c.t, self.lang), titleEn: c.t[1], weight: c.weight, answer: self.answers[c.id] || null };
