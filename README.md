@@ -1,14 +1,14 @@
 # Gapwiechter
 
-[![CI](https://github.com/lucianodias-eng-suncode/gapwiechter/actions/workflows/ci.yml/badge.svg)](https://github.com/lucianodias-eng-suncode/gapwiechter/actions/workflows/ci.yml)
+**Self-assessment for EU AI Act, DORA, NIS2 and GDPR readiness that runs entirely in the browser: weighted score, action plan and a tamper-evident report. Static PWA, 7 languages.**
 
-Readiness self-assessment for the EU AI Act, DORA, NIS2 and GDPR that runs entirely in the browser.
+[![CI](https://github.com/lucianodias-eng-suncode/gapwiechter/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lucianodias-eng-suncode/gapwiechter/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![PWA](https://img.shields.io/badge/PWA-installable%2C%20offline-5a0fc8) ![languages](https://img.shields.io/badge/languages-7-informational) ![Node.js](https://img.shields.io/badge/Node.js-not%20used-lightgrey)
 
 **Live:** https://gapwiechter.pages.dev/ · **Zip:** https://github.com/lucianodias-eng-suncode/gapwiechter/releases/latest/download/gapwiechter.zip · **Brief:** [gapwiechter-dec-2026.pdf](gapwiechter-dec-2026.pdf) · **Manual FR/EN/LB:** [docs/gapwiechter-manual-fr-en-lb-dec-2026.pdf](docs/gapwiechter-manual-fr-en-lb-dec-2026.pdf)
 
 Verify the zip was built by this repository's CI: `gh attestation verify gapwiechter.zip -R lucianodias-eng-suncode/gapwiechter`
 
-## The problem
+## Overview
 
 Small and mid-size teams do not know which obligations apply to them or where their gaps are, and hesitate to type that information into an online service.
 
@@ -16,7 +16,18 @@ Pick your scope, answer the controls that apply, get a weighted score, a priorit
 
 Filter the controls by framework, follow a progress bar, export a report with titles in the chosen language (plus English), and reload a verified report to continue later. Unsaved answers are flagged before the tab closes. The SHA-256 checksum detects changes but is not a signature.
 
-## Verify in two minutes
+## Architecture and stack
+
+```mermaid
+flowchart LR
+  U["Browser"] --> UI["public/index.html + app.js"]
+  UI --> E["public/engine.js (pure rules)"]
+  U --> SW["sw.js offline cache"]
+```
+
+Static files only: HTML, Alpine.js (CSP build, self-hosted), Tailwind CSS built by the standalone binary. No Node.js, no server code, no analytics.
+
+## Run and verify locally
 
 ```bash
 git clone https://github.com/lucianodias-eng-suncode/gapwiechter && cd gapwiechter
@@ -38,20 +49,12 @@ On Linux also run `python3 -m playwright install-deps chromium`. On Windows use 
 | No third-party requests, clean console | `tests/common_browser.py`: `test_loads_without_errors_or_third_party_requests` |
 | Strict CSP, no inline code | `tests/test_static.py`: `test_csp_is_strict`, `test_no_inline_script_or_style` |
 
-## How it works
+## Security and privacy
 
-```mermaid
-flowchart LR
-  U["Browser"] --> UI["public/index.html + app.js"]
-  UI --> E["public/engine.js (pure rules)"]
-  U --> SW["sw.js offline cache"]
-```
-
-Static files only: HTML, Alpine.js (CSP build, self-hosted), Tailwind CSS built by the standalone binary. No Node.js, no server code, no analytics.
-
-## Publish on Cloudflare Pages
-
-Connect this repository, leave the build command empty and set the output directory to `public`. Security headers come from `public/_headers`. Any static host works if it sends the same headers over HTTPS.
+- Strict Content Security Policy with Trusted Types, HSTS, no third-party requests, no cookies, no server-side code, no analytics (headers in `public/_headers`, checked by `tests/test_static.py`).
+- Answers are stored only on request, and tampered storage is ignored.
+- Vulnerability reports: see [SECURITY.md](SECURITY.md) and `public/.well-known/security.txt`.
+- The release zip is attested by CI; see the verification command above.
 
 ## Supported platforms
 
@@ -60,6 +63,22 @@ CI: Linux, macOS and Windows with Chromium and WebKit, plus phone emulation (Pix
 ## Limits
 
 It is not legal advice, an audit or a certification. Weights and thresholds are design choices, not taken from any law. Dates must be checked against the official texts. Luxembourgish and other translations have not been reviewed by native speakers.
+
+## Publish on Cloudflare Pages
+
+Connect this repository, leave the build command empty and set the output directory to `public`. Security headers come from `public/_headers`. Any static host works if it sends the same headers over HTTPS.
+
+## Next steps
+
+- Test on physical iPhone, iPad and Android devices (only emulation is covered today).
+- Have native speakers review the Luxembourgish and other translations.
+- Re-check control dates against the official texts.
+
+## Project documentation
+
+- [Architecture decisions](docs/adr/0001-key-architecture-decisions.md)
+- [Contributing](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
 
 ## Purpose, privacy and contact
 
