@@ -74,6 +74,12 @@ Connect this repository, leave the build command empty and set the output direct
 - Have native speakers review the Luxembourgish and other translations.
 - Re-check control dates against the official texts.
 
+## Project documentation
+
+- [Architecture decisions](docs/adr/0001-key-architecture-decisions.md)
+- [Contributing](CONTRIBUTING.md) and [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md)
+
 ## Purpose, privacy and contact
 
 A free technology and educational project for the public benefit, open to dialogue and amicable resolution. See [LEGAL.md](LEGAL.md) and [SECURITY.md](SECURITY.md). Contact: contact@digitalprojects.dev
