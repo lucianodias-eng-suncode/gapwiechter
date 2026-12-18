@@ -8,6 +8,8 @@
 
 Verify the zip was built by this repository's CI: `gh attestation verify gapwiechter.zip -R lucianodias-eng-suncode/gapwiechter`
 
+> Quick guide in English, French, Portuguese and Luxembourgish: [Markdown](docs/gapwiechter-quick-guide.md) · [PDF](docs/gapwiechter-quick-guide.pdf)
+
 ## Overview
 
 Small and mid-size teams do not know which obligations apply to them or where their gaps are, and hesitate to type that information into an online service.
