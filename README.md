@@ -1,14 +1,16 @@
 # Gapwiechter
 
+**Documents, English · Português · Français (manual also in Lëtzebuergesch):** [Project brief](gapwiechter-dec-2026.pdf) · [User manual](docs/gapwiechter-manual-dec-2026.pdf) · [Quick guide](docs/gapwiechter-quick-guide-dec-2026.pdf)
+
 **Self-assessment for EU AI Act, DORA, NIS2 and GDPR readiness that runs entirely in the browser: weighted score, action plan and a tamper-evident report. Static PWA, 7 languages.**
 
 [![CI](https://github.com/lucianodias-eng-suncode/gapwiechter/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/lucianodias-eng-suncode/gapwiechter/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) ![PWA](https://img.shields.io/badge/PWA-installable%2C%20offline-5a0fc8) ![languages](https://img.shields.io/badge/languages-7-informational) ![Node.js](https://img.shields.io/badge/Node.js-not%20used-lightgrey)
 
-**Live:** https://gapwiechter.pages.dev/ · **Zip:** https://github.com/lucianodias-eng-suncode/gapwiechter/releases/latest/download/gapwiechter.zip · **Brief:** [gapwiechter-dec-2026.pdf](gapwiechter-dec-2026.pdf) · **Manual FR/EN/LB:** [docs/gapwiechter-manual-en-dec-2026.pdf](docs/gapwiechter-manual-en-dec-2026.pdf)
+**Live:** https://gapwiechter.pages.dev/ · **Zip:** https://github.com/lucianodias-eng-suncode/gapwiechter/releases/latest/download/gapwiechter.zip
 
 Verify the zip was built by this repository's CI: `gh attestation verify gapwiechter.zip -R lucianodias-eng-suncode/gapwiechter`
 
-> Quick guide: [Markdown](docs/gapwiechter-quick-guide.md) · [PDF](docs/gapwiechter-quick-guide.pdf)
+> Quick guide: [Markdown](docs/gapwiechter-quick-guide.md)
 
 **User guide:** [English](docs/USER-GUIDE.md)
 
