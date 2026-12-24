@@ -43,8 +43,6 @@ cd ai-native-deploy-guard
 python3 -m guard.scanner ../gapwiechter --allow-email contact@digitalprojects.dev
 ```
 
-Expected result: `BLOCKED: 1 finding(s).` All of them are reviewed and accepted (line numbers as of this commit):
+Expected result: `BLOCKED: 2 finding(s).` Both are accepted: `[MISSING_CSP]` on the two generated Lighthouse reports in `docs/quality/`, which are not published with the site.
 
-- `[EMAIL_ADDRESS] docs/gapwiechter-manual-en-dec-2026.pdf:76`: not an e-mail address. The scanner reads the compressed PDF stream as text, and a random byte sequence there happens to look like one. A PDF with no NUL byte is not skipped as binary, and `guard:allow` cannot be written inside a PDF.
-
-Any finding other than these should be treated as real and fixed.
+Any other finding should be treated as real and fixed.
